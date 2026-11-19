@@ -734,12 +734,13 @@ int Fun4All_G4_Embed_data(
     // get seed
     unsigned int seed = PHRandomSeed();
     randGen.SetSeed(seed);
-    // 2025 pedestal run 71666: 1000 files of 1000 events, pedestal-00071666-00000 to -00999
-    int sequence = randGen.Integer(1000);
-    std::string pedestalname = std::format("/sphenix/tg/tg01/commissioning/CaloCalibWG/bseidlitz/pedestal_71666_v2/pedestal-00071666-{:05}.root", sequence);
+    // 2025 pedestal run 71668: 200 files of 1000 distinct events, pedestal-00071668-00000 to -00199,
+    // noisy EMCal IB (eta 32-39, phi 72-79) replaced by phi 80-87 of the previous event
+    int sequence = randGen.Integer(200);
+    std::string pedestalname = std::format("/sphenix/tg/tg01/commissioning/CaloCalibWG/bseidlitz/pedestal_71668_v3/pedestal-00071668-{:05}.root", sequence);
     std::cout << "pedestal file " << pedestalname << std::endl;
 
-    // the pedestal DST carries its own run (71666): allow it next to the data run,
+    // the pedestal DST carries its own run (71668): allow it next to the data run,
     // CopyIODataNodes puts the data run number back in the RunHeader
     se->getSyncManager()->MixRunsOk(true);
     Fun4AllInputManager *hitsin = new Fun4AllNoSyncDstInputManager("DST2");

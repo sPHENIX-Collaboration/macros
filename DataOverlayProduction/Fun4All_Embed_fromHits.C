@@ -9,7 +9,7 @@
 //   hits_file  G4 hits with G4HIT_CEMC, G4HIT_HCALIN and G4HIT_HCALOUT: the DST_TRUTH_G4HIT_*
 //              of an embedding production (saved since 2026-11-12) or an MC G4Hits file
 //   data_file  the prepared data DST (DST_CALOFITTING-*)
-//   pedestal   pedestal DST; empty picks a random 2025 run 71666 file, as the production
+//   pedestal   pedestal DST; empty picks a random 2025 run 71668 file, as the production
 //   production_calib  convert the sim energy to ADC with the MC default calibrations, as
 //              the productions before 2026-11-12 did (see Fun4All_G4_Embed_data.C, DataCalibUrl)
 //   pair_sequential  pair hits event i with data event i, for hits not made from this data
@@ -359,7 +359,7 @@ int Fun4All_Embed_fromHits(
   {
     TRandom3 randGen;
     randGen.SetSeed(PHRandomSeed());
-    pedestalname = std::format("/sphenix/tg/tg01/commissioning/CaloCalibWG/bseidlitz/pedestal_71666_v2/pedestal-00071666-{:05}.root", randGen.Integer(1000));
+    pedestalname = std::format("/sphenix/tg/tg01/commissioning/CaloCalibWG/bseidlitz/pedestal_71668_v3/pedestal-00071668-{:05}.root", randGen.Integer(200));
   }
   std::cout << "pedestal file " << pedestalname << std::endl;
   Fun4AllInputManager *pedin = new Fun4AllNoSyncDstInputManager("DSTPED");
