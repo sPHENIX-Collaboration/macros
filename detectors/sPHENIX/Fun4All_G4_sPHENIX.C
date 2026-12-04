@@ -3,7 +3,7 @@
 
 #include <GlobalVariables.C>
 
-#include "G4Setup_sPHENIX.C"
+#include <G4Setup_sPHENIX.C>
 
 #include <DisplayOn.C>
 #include <G4_Mbd.C>
@@ -433,6 +433,12 @@ int Fun4All_G4_sPHENIX(
   //! forward flux return plug door. Out of acceptance and off by default.
   //Enable::PLUGDOOR = true;
   Enable::PLUGDOOR_ABSORBER = true;
+
+  //! cryo chimney (box 1 + tube + contents + box 2 + riser + valve box)
+  Enable::CHIMNEY = true;
+  //! flux return doors around the chimney, they replace the plug door (Enable::PLUGDOOR must be false)
+  Enable::CHIMNEY_DOORS = true;
+  //  G4CHIMNEY::door_mode = 1; // 1: round hole for the tube, 2: BaBar-type chase in the south door, 3: full south door moved beyond the chimney
 
  //Enable::GLOBAL_FASTSIM = true;
 
