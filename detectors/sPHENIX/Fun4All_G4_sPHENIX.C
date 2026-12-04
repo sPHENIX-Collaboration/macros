@@ -44,6 +44,8 @@
 #include <Rtypes.h>  // resolves R__LOAD_LIBRARY for clang-tidy
 #include <TROOT.h>
 
+#include <format>
+
 R__LOAD_LIBRARY(libfun4all.so)
 R__LOAD_LIBRARY(libffamodules.so)
 
@@ -53,11 +55,11 @@ R__LOAD_LIBRARY(libffamodules.so)
 int Fun4All_G4_sPHENIX(
     const int nEvents = 1,
     const int process = 0,
-    const string& embed_input_str0 = "DST_TRUTH_G4HIT_pythia8_Charm_3MHz-0000000040-0",
-    const string& embed_input_str1 = "DST_TRKR_G4HIT_pythia8_Charm_3MHz-0000000040-0",
-    const string& embed_input_str2 = "DST_CALO_G4HIT_pythia8_Charm_3MHz-0000000040-0",
-    const string &outputFile_str = "G4sPHENIX.root",
-    const string &embed_input_file = "https://www.phenix.bnl.gov/WWW/publish/phnxbld/sPHENIX/files/sPHENIX_G4Hits_sHijing_9-11fm_00000_00010.root",
+    const std::string& embed_input_str0 = "DST_TRUTH_G4HIT_pythia8_Charm_3MHz-0000000040-0",
+    const std::string& embed_input_str1 = "DST_TRKR_G4HIT_pythia8_Charm_3MHz-0000000040-0",
+    const std::string& embed_input_str2 = "DST_CALO_G4HIT_pythia8_Charm_3MHz-0000000040-0",
+    const std::string &outputFile_str = "G4sPHENIX.root",
+    const std::string & /*embed_input_file*/ = "https://www.phenix.bnl.gov/WWW/publish/phnxbld/sPHENIX/files/sPHENIX_G4Hits_sHijing_9-11fm_00000_00010.root",
     const int skip = 0,
     const std::string &outdir = ".")
 {
@@ -65,21 +67,18 @@ int Fun4All_G4_sPHENIX(
   se->Verbosity(1);
 
    // construct the input and output file names
-  char num_field[500];
-  sprintf(num_field,"%04d.root", process);
-  string numin = num_field;
-  string embed_infile0 = embed_input_str0 + numin;
-  string embed_infile1 = embed_input_str1 + numin;
-  string embed_infile2 = embed_input_str2 + numin;
+  std::string numin = std::format("{:04d}.root",process);
+  std::string embed_infile0 = embed_input_str0 + numin;
+  std::string embed_infile1 = embed_input_str1 + numin;
+  std::string embed_infile2 = embed_input_str2 + numin;
 
-  cout << "Embedding input file0: " << embed_infile0 << endl;
-  cout << "Embedding input file1: " << embed_infile1 << endl;
-  cout << "Embedding input file2: " << embed_infile2 << endl;
+  std::cout << "Embedding input file0: " << embed_infile0 << std::endl;
+  std::cout << "Embedding input file1: " << embed_infile1 << std::endl;
+  std::cout << "Embedding input file2: " << embed_infile2 << std::endl;
 
-  char outputFile[500];
-  sprintf(outputFile,"%s%04d.root", outputFile_str.c_str(), process);
-  cout << "Embedding output file: " << outputFile << endl;
-  const string& inputFile = embed_input_str0;
+  std::string outputFile = std::format("{}{:04d}.root",outputFile_str,process);
+  std::cout << "Embedding output file: " << outputFile << std::endl;
+  const std::string& inputFile = embed_input_str0;
 
   //Opt to print all random seed used for debugging reproducibility. Comment out to reduce stdout prints.
   PHRandomSeed::Verbosity(1);
@@ -375,7 +374,7 @@ int Fun4All_G4_sPHENIX(
   Enable::GLOBAL_RECO = (Enable::MBDFAKE || Enable::MBDRECO || Enable::TRACKING_TRACK) && true;
   Enable::TRACKING_EVAL = Enable::TRACKING_TRACK && Enable::GLOBAL_RECO && true;
   Enable::TRACKING_QA = Enable::TRACKING_TRACK && Enable::QA && true;
-  TRACKING::pp_mode = true;
+  TRACKING::streaming_mode = true;
 
   // only do track matching if TRACKINGTRACK is also used
   Enable::TRACK_MATCHING = Enable::TRACKING_TRACK && false;
