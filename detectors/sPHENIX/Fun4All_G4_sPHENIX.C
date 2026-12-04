@@ -3,7 +3,7 @@
 
 #include <GlobalVariables.C>
 
-#include "G4Setup_sPHENIX.C"
+#include <G4Setup_sPHENIX.C>
 
 #include <DisplayOn.C>
 #include <G4_Mbd.C>

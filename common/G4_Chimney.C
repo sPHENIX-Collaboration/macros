@@ -38,7 +38,7 @@ namespace G4CHIMNEY
   // the black hole has to enclose it, with the stock black hole (r 274 cm, z -364 cm)
   // the tube crosses its -z end cap and box 2 / riser / valve box are outside it
   double max_radius = 440.;
-  double min_z = -430.;
+  double min_z = -440.;
 
   // flux return doors (z1/z2: inner/outer face, same z1 as G4_PlugDoor.C)
   double door_z1 = 330.81;
