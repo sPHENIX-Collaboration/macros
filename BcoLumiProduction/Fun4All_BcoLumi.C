@@ -11,6 +11,8 @@
 
 #include <phool/recoConsts.h>
 
+#include <calotrigger/TriggerRunInfoReco.h>
+
 #include <Rtypes.h> // defines R__LOAD_LIBRARY macro for clang-tidy
 #include <TSystem.h>
 
@@ -47,8 +49,13 @@ void Fun4All_BcoLumi(const int nEvents = 0,
   //sync->Verbosity(10);
   se->registerSubsystem(sync);
 
+  // Trigger Info Reco
+  TriggerRunInfoReco* trig = new TriggerRunInfoReco();
+  //trig->Verbosity(1);
+  se->registerSubsystem(trig);
+
   BcoLumiReco *lumi = new BcoLumiReco();
-  //lumi->Verbosity(11);
+  //lumi->Verbosity(2);
   se->registerSubsystem(lumi);
 
   Fun4AllInputManager *in = new Fun4AllPrdfInputManager("PRDFin");
