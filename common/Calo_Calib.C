@@ -1,6 +1,8 @@
 #ifndef CALO_CALIB_H
 #define CALO_CALIB_H
 
+#include "ZdcSmdTau.C"
+
 #include <caloreco/CaloTowerBuilder.h>
 #include <caloreco/CaloTowerCalib.h>
 #include <caloreco/CaloTowerStatus.h>
@@ -75,6 +77,8 @@ void Process_Calo_Calib()
     caZDC->set_processing_type(CaloWaveformProcessing::FUNCFIT);
     caZDC->set_funcfit_type(2);
   }
+  // fixed FermiExp decay time for the SMD strips, for every dataset (p+p included), ZDC and veto unchanged; not used by FAST
+  caZDC->set_fixed_tau(ZdcSmdFixedTau());
   se->registerSubsystem(caZDC);
 
   //////////////////////////////
