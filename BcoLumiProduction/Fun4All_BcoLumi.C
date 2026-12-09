@@ -52,6 +52,7 @@ void Fun4All_BcoLumi(const int nEvents = 0,
   // Trigger Info Reco
   TriggerRunInfoReco* trig = new TriggerRunInfoReco();
   //trig->Verbosity(1);
+  trig->SetAbortNoGl1pSwitchyard(true);
   se->registerSubsystem(trig);
 
   BcoLumiReco *lumi = new BcoLumiReco();
