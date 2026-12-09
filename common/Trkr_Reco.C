@@ -8,6 +8,7 @@
 #include <trackingdiagnostics/TrackSeedTrackMapConverter.h>
 
 #include <trackreco/MakeActsGeometry.h>
+#include <trackreco/PHActsIterativeVertexFinder.h>
 #include <trackreco/PHActsSiliconSeeding.h>
 #include <trackreco/PHActsTrackProjection.h>
 #include <trackreco/PHActsTrkFitter.h>
@@ -77,19 +78,36 @@ void Tracking_Reco_Vertex_run2pp(const std::string& clusterMapName="TRKR_CLUSTER
   auto *se = Fun4AllServer::instance();
   int verbosity = std::max(Enable::VERBOSITY, Enable::TRACKING_VERBOSITY);
 
-  auto *finder = new PHSimpleVertexFinder;
-  finder->Verbosity(verbosity);
-  finder->setTrkrClusterContainerName(clusterMapName);
-  // new cuts
-  finder->setDcaCut(0.05);
-  finder->setTrackPtCut(0.1);
-  finder->setBeamLineCut(1);
-  finder->setTrackQualityCut(300);
-  finder->setNmvtxRequired(3);
-  finder->setOutlierPairCut(0.10);
-  finder->set_pp_mode(TRACKING::streaming_mode);
-  se->registerSubsystem(finder);
-
+  if(TRACKING::use_acts_ivf)
+    {
+      auto ivf = new PHActsIterativeVertexFinder;
+      ivf->useBeamSpotConstraint(true);
+      ivf->setSeedFinder(PHActsIterativeVertexFinder::SeedFinder::ZScanXYFit);
+      ivf->setBeamSpotWidth(0.02,0.025,10);
+      ivf->setOutlierChi2Cut(300);
+      ivf->setMaxChi2CutForSeeding(450);
+      ivf->setSignificanceCutSeeding(20);
+      ivf->setTrackQualityCut(30);
+      ivf->setZScanMinPt(0.1);
+      ivf->Verbosity(0);
+      // ivf->setSeedFinder(PHActsIterativeVertexFinder::SeedFinder::TrackDensity);
+      se->registerSubsystem(ivf);
+    }
+  else
+    {
+      auto *finder = new PHSimpleVertexFinder;
+      finder->Verbosity(verbosity);
+      finder->setTrkrClusterContainerName(clusterMapName);
+      // new cuts
+      finder->setDcaCut(0.05);
+      finder->setTrackPtCut(0.1);
+      finder->setBeamLineCut(1);
+      finder->setTrackQualityCut(300);
+      finder->setNmvtxRequired(3);
+      finder->setOutlierPairCut(0.10);
+      finder->set_pp_mode(TRACKING::streaming_mode);
+      se->registerSubsystem(finder);
+    }
   if (!G4TRACKING::convert_seeds_to_svtxtracks)
   {
     // Propagate track positions to the vertex position
@@ -821,10 +839,31 @@ void vertexing()
   Fun4AllServer *se = Fun4AllServer::instance();
   int verbosity = std::max(Enable::VERBOSITY, Enable::TRACKING_VERBOSITY);
 
-  auto *vtxfinder = new PHSimpleVertexFinder;
-  vtxfinder->set_pp_mode(TRACKING::streaming_mode);
-  vtxfinder->Verbosity(verbosity);
-  se->registerSubsystem(vtxfinder);
+  
+  if(TRACKING::use_acts_ivf)
+    {
+      auto ivf = new PHActsIterativeVertexFinder;
+      //ivf->setBeamSpot(-0.07,0.142);          // cm
+      ivf->useBeamSpotConstraint(true);
+      //ivf->setMaxVertexChi2Ndf(50);      // optional
+      //ivf->setSignificanceCutSeeding(50);
+      ivf->setSeedFinder(PHActsIterativeVertexFinder::SeedFinder::ZScanXYFit);
+      ivf->setBeamSpotWidth(0.015,0.015,10);
+      ivf->setOutlierChi2Cut(36);
+      ivf->setMaxChi2CutForSeeding(50);
+      ivf->setSignificanceCutSeeding(7);
+      ivf->setZScanMinPt(0.1);
+      ivf->Verbosity(0);
+      // ivf->setSeedFinder(PHActsIterativeVertexFinder::SeedFinder::TrackDensity);
+      //se->registerSubsystem(ivf);
+    }
+  else
+    {
+      auto *vtxfinder = new PHSimpleVertexFinder;
+      vtxfinder->set_pp_mode(TRACKING::streaming_mode);
+      vtxfinder->Verbosity(verbosity);
+      se->registerSubsystem(vtxfinder);
+    }
 }
 
 void Tracking_Reco_TrackFit()
