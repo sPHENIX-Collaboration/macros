@@ -80,7 +80,7 @@ void Tracking_Reco_Vertex_run2pp(const std::string& clusterMapName="TRKR_CLUSTER
 
   if(TRACKING::use_acts_ivf)
     {
-      auto ivf = new PHActsIterativeVertexFinder;
+      auto *ivf = new PHActsIterativeVertexFinder;
       ivf->useBeamSpotConstraint(true);
       ivf->setSeedFinder(PHActsIterativeVertexFinder::SeedFinder::ZScanXYFit);
       ivf->setBeamSpotWidth(0.02,0.025,10);
@@ -842,7 +842,7 @@ void vertexing()
   
   if(TRACKING::use_acts_ivf)
     {
-      auto ivf = new PHActsIterativeVertexFinder;
+      auto *ivf = new PHActsIterativeVertexFinder;
       //ivf->setBeamSpot(-0.07,0.142);          // cm
       ivf->useBeamSpotConstraint(true);
       //ivf->setMaxVertexChi2Ndf(50);      // optional
