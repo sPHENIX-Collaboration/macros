@@ -61,6 +61,9 @@ void Process_Calo_Fitting()
   caZDC->set_builder_type(buildertype);
   caZDC->set_processing_type(CaloWaveformProcessing::FUNCFIT);
   caZDC->set_funcfit_type(2);
+  caZDC->set_fixed_tau_from_cdb(true);  // SMD strips: fixed decay time from the CDB (ZDC_SMD_TAU), ZDC and veto unchanged
+  // SMD strips with a fixed tau are fit from 3 samples before the peak; ZDC towers get a pile-up flag (earlier pulse) in the isBadChi2 status bit
+  caZDC->set_pileup_check(30, 0.05, 20, 2);
   se->registerSubsystem(caZDC);
 
 }
