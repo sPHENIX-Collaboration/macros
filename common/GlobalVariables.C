@@ -96,6 +96,7 @@ namespace TRACKING
   std::string alignmentParamsFile = "./localAlignmentParamsFile.txt";
 
   bool use_slim_tracks = false;
+  bool use_acts_ivf = false;
 }  // namespace TRACKING
 
 namespace G4MAGNET
