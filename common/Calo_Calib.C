@@ -106,11 +106,14 @@ void Process_Calo_Calib()
 
   CaloTowerStatus *statusHCalIn = new CaloTowerStatus("HCALINSTATUS");
   statusHCalIn->set_detector_type(CaloTowerDefs::HCALIN);
+  // mask a tower for the whole run only above 5% bad-chi2 hits (default 1%): with few hits per tower, 1-3 bad hits exceed 1%
+  statusHCalIn->set_fraction_badChi2_threshold(0.05);
   statusHCalIn->set_doAbortMissingCalib(true);
   se->registerSubsystem(statusHCalIn);
 
   CaloTowerStatus *statusHCALOUT = new CaloTowerStatus("HCALOUTSTATUS");
   statusHCALOUT->set_detector_type(CaloTowerDefs::HCALOUT);
+  statusHCALOUT->set_fraction_badChi2_threshold(0.05);
   statusHCALOUT->set_doAbortMissingCalib(true);
   se->registerSubsystem(statusHCALOUT);
 
