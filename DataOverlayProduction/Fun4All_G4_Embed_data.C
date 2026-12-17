@@ -736,9 +736,10 @@ int Fun4All_G4_Embed_data(
     unsigned int seed = PHRandomSeed();
     randGen.SetSeed(seed);
     // 2025 pedestal run 71668: 200 files of 1000 distinct events, pedestal-00071668-00000 to -00199,
-    // noisy EMCal IB (eta 32-39, phi 72-79) replaced by phi 80-87 of the previous event
+    // noisy EMCal IB (eta 32-39, phi 72-79) replaced by phi 80-87 of the previous event;
+    // in the FileCatalog, the input manager finds them by name
     int sequence = randGen.Integer(200);
-    std::string pedestalname = std::format("/sphenix/tg/tg01/commissioning/CaloCalibWG/bseidlitz/pedestal_71668_v3/pedestal-00071668-{:05}.root", sequence);
+    std::string pedestalname = std::format("pedestal-00071668-{:05}.root", sequence);
     std::cout << "pedestal file " << pedestalname << std::endl;
 
     // the pedestal DST carries its own run (71668): allow it next to the data run,

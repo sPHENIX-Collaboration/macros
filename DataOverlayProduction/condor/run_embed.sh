@@ -1,14 +1,10 @@
 #!/usr/bin/bash
 # usage: run_embed.sh <IDX> <JETTRIGGER> <NEVENT_GEN> <BASEDIR> <DATARUNNUMBER> [CENTMAX] [CENTMIN]
 
-# the release the embedding libraries were built against, plus the coresoftware wf_sim build
-# of CaloEmbedding (ZS merge) and CaloWaveformSim (MBD t0 shift), frozen for the production
-RELEASE="${RELEASE:-new.14}"
-EMBEDLIB="${EMBEDLIB:-/sphenix/u/bseidlitz/work/dataOverlayReboot/install_embed_20261113}"
+# release, default the current ana build; submit_embed.sh pins it (ana.N) for a production
+RELEASE="${RELEASE:-ana}"
 source /opt/sphenix/core/bin/sphenix_setup.sh -n ${RELEASE}
-export LD_LIBRARY_PATH="${EMBEDLIB}/lib:${LD_LIBRARY_PATH}"
-export ROOT_INCLUDE_PATH="${EMBEDLIB}/include:${ROOT_INCLUDE_PATH}"
-echo "release ${OFFLINE_MAIN}, embedding libraries ${EMBEDLIB}"
+echo "release ${RELEASE}: $(readlink -f "${OFFLINE_MAIN}")"
 
 IDX="$1" # job index, selects the data events
 JETTRIGGER="$2"

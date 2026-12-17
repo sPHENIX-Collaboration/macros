@@ -56,8 +56,8 @@
 #include <phool/recoConsts.h>
 
 #include <TFile.h>
-#include <TInterpreter.h>
 #include <TRandom3.h>
+#include <TSystem.h>
 #include <TTree.h>
 
 #include <format>
@@ -122,20 +122,6 @@ bool HasRunNode(const std::string &fname, const std::string &node)
   }
   delete f;
   return found;
-}
-
-// setters not in the release yet (coresoftware wf_sim: CaloWaveformSim::set_shift_by_mbd_t0) are
-// called through the interpreter, so the macro still runs on the release with those options off.
-// Call them directly once merged.
-void CallNewSetter(const std::string &cls, void *obj, const std::string &call)
-{
-  TInterpreter::EErrorCode err = TInterpreter::kNoError;
-  gInterpreter->ProcessLine(Form("((%s *) %p)->%s;", cls.c_str(), obj, call.c_str()), &err);
-  if (err != TInterpreter::kNoError)
-  {
-    std::cout << cls << "::" << call << " needs the coresoftware wf_sim build" << std::endl;
-    gSystem->Exit(1);
-  }
 }
 
 int Fun4All_Embed_fromHits(
@@ -303,7 +289,7 @@ int Fun4All_Embed_fromHits(
     caloWaveformSim->set_timewidth(shift_mbd_t0 ? 0. : 0.2);
     if (shift_mbd_t0)
     {
-      CallNewSetter("CaloWaveformSim", caloWaveformSim, "set_shift_by_mbd_t0(true, \"" + DataTopNode + "\")");
+      caloWaveformSim->set_shift_by_mbd_t0(true, DataTopNode);
     }
     caloWaveformSim->set_peakpos(6);
     caloWaveformSim->set_sampletime(17.7623);  // ns per sample, 6 x the 9.383 MHz beam clock (as MbdEvent); default is 16.67
@@ -359,7 +345,7 @@ int Fun4All_Embed_fromHits(
   {
     TRandom3 randGen;
     randGen.SetSeed(PHRandomSeed());
-    pedestalname = std::format("/sphenix/tg/tg01/commissioning/CaloCalibWG/bseidlitz/pedestal_71668_v3/pedestal-00071668-{:05}.root", randGen.Integer(200));
+    pedestalname = std::format("pedestal-00071668-{:05}.root", randGen.Integer(200));
   }
   std::cout << "pedestal file " << pedestalname << std::endl;
   Fun4AllInputManager *pedin = new Fun4AllNoSyncDstInputManager("DSTPED");

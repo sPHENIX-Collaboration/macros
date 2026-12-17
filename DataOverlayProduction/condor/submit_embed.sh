@@ -12,6 +12,7 @@
 #                one sample per slice and trigger; a bare MAX means 0-MAX (default 0-100)
 #   -r RUN       data run (72955)
 #   -b BASEDIR   output base (required); output in BASEDIR/<sample>/OutDir<idx>
+#   -R RELEASE   release (ana, the current ana build); pinned to the build it points to now
 #   -d           dry run: freeze and write the submit files, don't submit
 # e.g.  submit_embed.sh -b /sphenix/tg/tg01/<area>/overlay -n 1000 -j 10000 PhotonJet12
 #       submit_embed.sh -b /sphenix/tg/tg01/<area>/overlay -j 200 -c 0-10,10-20,20-30,30-50,50-80 JewelPhotonJet10
@@ -39,8 +40,9 @@ FIRSTIDX=0
 SLICES=0-100
 RUN=72955
 BASEDIR=
+RELEASE=ana
 DRY=false
-while getopts "t:n:j:f:c:r:b:d" opt; do
+while getopts "t:n:j:f:c:r:b:R:d" opt; do
   case ${opt} in
     t) TAG="${OPTARG}" ;;
     n) NEVENTS="${OPTARG}" ;;
@@ -49,13 +51,14 @@ while getopts "t:n:j:f:c:r:b:d" opt; do
     c) SLICES="${OPTARG}" ;;
     r) RUN="${OPTARG}" ;;
     b) BASEDIR="${OPTARG}" ;;
+    R) RELEASE="${OPTARG}" ;;
     d) DRY=true ;;
-    *) sed -n '2,19p' "$0"; exit 1 ;;
+    *) sed -n '2,20p' "$0"; exit 1 ;;
   esac
 done
 shift $((OPTIND - 1))
 if [ $# -eq 0 ] || [ -z "${BASEDIR}" ]; then
-  sed -n '2,19p' "$0"
+  sed -n '2,20p' "$0"
   exit 1
 fi
 LASTIDX=$((FIRSTIDX + NJOBS - 1))
@@ -100,6 +103,15 @@ for slice in ${SLICES//,/ }; do
   done
 done
 
+# pin the release to the build it points to now, so a new build during the production
+# does not mix builds
+PINNED=$(bash -c "source /opt/sphenix/core/bin/sphenix_setup.sh -n ${RELEASE} >/dev/null 2>&1 && basename \"\$(readlink -f \"\${OFFLINE_MAIN}\")\"")
+if [ -z "${PINNED}" ]; then
+  echo "release ${RELEASE} not found"
+  exit 1
+fi
+RELEASE="${PINNED}"
+
 # freeze the macros, or check that the working copy still matches an existing freeze
 MACRODIR="${PRODROOT}/${TAG}/macros"
 if [ -d "${MACRODIR}" ]; then
@@ -138,6 +150,7 @@ for sample in "${ORDER[@]}"; do
     echo "RunNumber = ${RUN}"
     echo "CentMin = ${cmin}"
     echo "CentMax = ${cmax}"
+    echo "Release = ${RELEASE}"
     echo "MacroDir = ${MACRODIR}"
     echo "BaseDir = ${BASEDIR}"
     echo "if ! defined IdxList"
@@ -146,7 +159,7 @@ for sample in "${ORDER[@]}"; do
     echo
     cat "${MACRODIR}/condor/embed_data.job"
   } > "${dir}/embed.sub"
-  echo "${sample}: ${NJOBS} jobs (indices ${FIRSTIDX}-${LASTIDX}) x ${NEVENTS} events, centrality ${cmin}-${cmax} %, run ${RUN}, output ${BASEDIR}/${sample}"
+  echo "${sample}: ${NJOBS} jobs (indices ${FIRSTIDX}-${LASTIDX}) x ${NEVENTS} events, centrality ${cmin}-${cmax} %, run ${RUN}, release ${RELEASE}, output ${BASEDIR}/${sample}"
   if ${DRY}; then
     echo "  dry run, not submitted: cd ${dir} && condor_submit embed.sub"
   else

@@ -30,6 +30,9 @@ endif
 if ! defined IdxList
   IdxList = seq 0 $(LastIdx) |
 endif
+if ! defined Release
+  Release = ana
+endif
 if ! defined MacroDir
   MacroDir = $ENV(PWD)/..
 endif
@@ -45,7 +48,7 @@ log     = /tmp/$(Cluster)_$(Idx).log
 output  = condor_out/$(JetTrigger)_cent$(CentMin)to$(CentMax)_$(Idx).out
 error   = condor_err/$(JetTrigger)_cent$(CentMin)to$(CentMax)_$(Idx).err
 
-environment = "MACRODIR=$(MacroDir)"
+environment = "MACRODIR=$(MacroDir) RELEASE=$(Release)"
 request_memory = 8 GB
 
 queue Idx from $(IdxList)
