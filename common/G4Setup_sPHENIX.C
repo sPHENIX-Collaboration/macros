@@ -7,6 +7,7 @@
 #include <G4_BlackHole.C>
 #include <G4_CEmc_Albedo.C>
 #include <G4_CEmc_Spacal.C>
+#include <G4_Chimney.C>
 #include <G4_EPD.C>
 #include <G4_HcalIn_ref.C>
 #include <G4_HcalOut_ref.C>
@@ -62,6 +63,7 @@ void G4Init()
   MagnetFieldInit();  // We want the field - even if the magnet volume is disabled
   if (Enable::HCALOUT) HCalOuterInit();
   if (Enable::PLUGDOOR) PlugDoorInit();
+  if (Enable::CHIMNEY || Enable::CHIMNEY_DOORS) ChimneyInit();
   if (Enable::EPD) EPDInit();
   if (Enable::BEAMLINE)
   {
@@ -130,6 +132,7 @@ int G4Setup()
   if (Enable::MAGNET) radius = Magnet(g4Reco, radius);
   if (Enable::HCALOUT) radius = HCalOuter(g4Reco, radius, 4);
   if (Enable::PLUGDOOR) PlugDoor(g4Reco);
+  if (Enable::CHIMNEY || Enable::CHIMNEY_DOORS) Chimney(g4Reco);
   if (Enable::EPD) EPD(g4Reco);
   if (Enable::BEAMLINE)
   {

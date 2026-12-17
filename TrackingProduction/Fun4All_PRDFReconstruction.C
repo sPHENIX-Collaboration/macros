@@ -6,7 +6,7 @@
  */
 #include <GlobalVariables.C>
 
-#include "../detectors/sPHENIX/G4Setup_sPHENIX.C"
+#include <G4Setup_sPHENIX.C>
 
 #include <G4_ActsGeom.C>
 #include <G4_Magnet.C>

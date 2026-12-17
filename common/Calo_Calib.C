@@ -75,6 +75,10 @@ void Process_Calo_Calib()
     caZDC->set_processing_type(CaloWaveformProcessing::FUNCFIT);
     caZDC->set_funcfit_type(2);
   }
+  // fixed FermiExp decay time for the SMD strips from the CDB (ZDC_SMD_TAU), for every dataset (p+p included), ZDC and veto unchanged; not used by FAST
+  caZDC->set_fixed_tau_from_cdb(true);
+  // SMD strips with a fixed tau are fit from 3 samples before the peak; ZDC towers get a pile-up flag (earlier pulse) in the isBadChi2 status bit
+  caZDC->set_pileup_check(30, 0.05, 20, 2);
   se->registerSubsystem(caZDC);
 
   //////////////////////////////
@@ -102,11 +106,14 @@ void Process_Calo_Calib()
 
   CaloTowerStatus *statusHCalIn = new CaloTowerStatus("HCALINSTATUS");
   statusHCalIn->set_detector_type(CaloTowerDefs::HCALIN);
+  // mask a tower for the whole run only above 5% bad-chi2 hits (default 1%): with few hits per tower, 1-3 bad hits exceed 1%
+  statusHCalIn->set_fraction_badChi2_threshold(0.05);
   statusHCalIn->set_doAbortMissingCalib(true);
   se->registerSubsystem(statusHCalIn);
 
   CaloTowerStatus *statusHCALOUT = new CaloTowerStatus("HCALOUTSTATUS");
   statusHCALOUT->set_detector_type(CaloTowerDefs::HCALOUT);
+  statusHCALOUT->set_fraction_badChi2_threshold(0.05);
   statusHCALOUT->set_doAbortMissingCalib(true);
   se->registerSubsystem(statusHCALOUT);
 

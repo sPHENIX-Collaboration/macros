@@ -84,18 +84,19 @@ namespace TRACKING
 {
   std::string TrackNodeName = "SvtxTrackMap";
   bool streaming_mode = false;
-  double extended_readout_time = 24900.0;  // ns
+  double extended_readout_time = 50000.0;  // ns
   bool reco_tpc_is_configured = false;
   int reco_tpc_maxtime_sample = 425;
   int reco_tpc_time_presample = 40;  // 120 - 80
   int reco_t0 = 0;
   bool tpc_zero_supp = false;
   bool tpc_baseline_corr = true;
-
+  bool polyseed = true;
   // alignment parameter
   std::string alignmentParamsFile = "./localAlignmentParamsFile.txt";
 
   bool use_slim_tracks = false;
+  bool use_acts_ivf = false;
 }  // namespace TRACKING
 
 namespace G4MAGNET
