@@ -62,6 +62,9 @@ if [ $# -eq 0 ] || [ -z "${BASEDIR}" ]; then
   exit 1
 fi
 LASTIDX=$((FIRSTIDX + NJOBS - 1))
+# absolute paths: condor_submit runs in the sample directory
+BASEDIR="$(realpath -m -s "${BASEDIR}")"
+PRODROOT="$(realpath -m -s "${PRODROOT}")"
 
 # check everything before freezing or submitting anything
 declare -A SAMPLES
@@ -70,10 +73,12 @@ for slice in ${SLICES//,/ }; do
   [[ "${slice}" == *-* ]] || slice="0-${slice}"
   cmin="${slice%-*}"
   cmax="${slice#*-}"
-  if ! [[ "${cmin}" =~ ^[0-9]+$ && "${cmax}" =~ ^[0-9]+$ ]] || [ "${cmin}" -ge "${cmax}" ] || [ "${cmax}" -gt 100 ]; then
+  if ! [[ "${cmin}" =~ ^[0-9]+$ && "${cmax}" =~ ^[0-9]+$ ]] || [ $((10#${cmin})) -ge $((10#${cmax})) ] || [ $((10#${cmax})) -gt 100 ]; then
     echo "bad centrality slice ${slice}, need MIN-MAX with 0 <= MIN < MAX <= 100"
     exit 1
   fi
+  cmin=$((10#${cmin})) # decimal, 08 is not octal
+  cmax=$((10#${cmax}))
   for trig in "$@"; do
     if ! [[ " ${TRIGGERS_OK} " == *" ${trig} "* ]]; then
       echo "unknown trigger ${trig}, known: ${TRIGGERS_OK}"
@@ -163,6 +168,14 @@ for sample in "${ORDER[@]}"; do
   if ${DRY}; then
     echo "  dry run, not submitted: cd ${dir} && condor_submit embed.sub"
   else
-    (cd "${dir}" && condor_submit embed.sub | tee -a submitted) || exit 1
+    # submitted (which blocks a second submission) only once condor_submit succeeded
+    if (cd "${dir}" && condor_submit embed.sub > submitting); then
+      mv "${dir}/submitting" "${dir}/submitted"
+      cat "${dir}/submitted"
+    else
+      cat "${dir}/submitting"
+      rm -f "${dir}/submitting"
+      exit 1
+    fi
   fi
 done

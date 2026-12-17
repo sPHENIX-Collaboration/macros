@@ -7,6 +7,12 @@ NEVENT_GEN="${3:-500}"
 DATARUNNUMBER="${4:-72955}"
 CENTMAX="${5:-100}" # data (and JEWEL medium) centrality CENTMIN-CENTMAX %
 CENTMIN="${6:-0}"
+if ! [[ "${CENTMIN}" =~ ^[0-9]+$ && "${CENTMAX}" =~ ^[0-9]+$ ]] || [ $((10#${CENTMIN})) -ge $((10#${CENTMAX})) ] || [ $((10#${CENTMAX})) -gt 100 ]; then
+  echo "bad centrality ${CENTMIN}-${CENTMAX}, need 0 <= CENTMIN < CENTMAX <= 100"
+  exit 1
+fi
+CENTMIN=$((10#${CENTMIN})) # decimal, 08 is not octal
+CENTMAX=$((10#${CENTMAX}))
 # raw DST production to read; the FileCatalog can hold several for a run (68145 has
 # pro001_pcdb001, complete, and ana581_nocdbtag, partial), and reading two would give the
 # prep macro two input managers per seb
