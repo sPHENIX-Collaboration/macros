@@ -1,4 +1,8 @@
-# submit with: condor_submit embed_data.job
+# productions: submit_embed.sh freezes the macros and writes one submit file per sample
+# from this one, with the sample's settings fixed.  Directly (macros read at run time
+# from MacroDir), from this directory:
+#   mkdir -p condor_out condor_err
+#   condor_submit BaseDir=<output base> embed_data.job
 # override defaults e.g.: condor_submit JetTrigger=Jet40 LastIdx=99 embed_data.job
 # the job index selects the data events, so a failed job must be resubmitted with its
 # index, e.g. for the indices listed one per line in redo.txt:
@@ -12,10 +16,13 @@ if ! defined NEvents
   NEvents = 500
 endif
 if ! defined RunNumber
-  RunNumber = 68145
+  RunNumber = 72955
 endif
 if ! defined CentMax
   CentMax = 100
+endif
+if ! defined CentMin
+  CentMin = 0
 endif
 if ! defined LastIdx
   LastIdx = 9
@@ -24,21 +31,21 @@ if ! defined IdxList
   IdxList = seq 0 $(LastIdx) |
 endif
 if ! defined MacroDir
-  MacroDir = /sphenix/u/bseidlitz/work/dataOverlayReboot/macros/DataOverlayProduction
+  MacroDir = $ENV(PWD)/..
 endif
 if ! defined BaseDir
-  BaseDir = /sphenix/tg/tg01/commissioning/CaloCalibWG/bseidlitz/embed_reboot
+  error : set the output base, condor_submit BaseDir=<dir> embed_data.job
 endif
 
 universe   = vanilla
-executable = run_embed.sh
-arguments  = $(Idx) $(JetTrigger) $(NEvents) $(BaseDir) $(RunNumber) $(CentMax)
+executable = $(MacroDir)/condor/run_embed.sh
+arguments  = $(Idx) $(JetTrigger) $(NEvents) $(BaseDir) $(RunNumber) $(CentMax) $(CentMin)
 
 log     = /tmp/$(Cluster)_$(Idx).log
-output  = condor_out/$(JetTrigger)_cent0to$(CentMax)_$(Idx).out
-error   = condor_err/$(JetTrigger)_cent0to$(CentMax)_$(Idx).err
+output  = condor_out/$(JetTrigger)_cent$(CentMin)to$(CentMax)_$(Idx).out
+error   = condor_err/$(JetTrigger)_cent$(CentMin)to$(CentMax)_$(Idx).err
 
 environment = "MACRODIR=$(MacroDir)"
-request_memory = 12 GB
+request_memory = 8 GB
 
 queue Idx from $(IdxList)

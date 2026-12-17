@@ -60,7 +60,8 @@ void Fun4All_PrepDataFitting(
             int nEvents_prepared_data = 4,
             int nEvents_skip = 0,
 			   const std::string& inlist = "test.list",
-            int centrality_max = 100,  // keep data events in 0-centrality_max %
+            int centrality_max = 100,  // keep data events in (centrality_min, centrality_max] %
+            int centrality_min = 0,
 
                            const std::string &outfile = "DST_CALOFITTING",
                            const std::string &outfile_hist = "HIST_CALOFITTINGQA",
@@ -154,7 +155,8 @@ void Fun4All_PrepDataFitting(
   CaloTowerBuilder *caZDC = new CaloTowerBuilder("ZDCBUILDER");
   caZDC->set_detector_type(CaloTowerDefs::ZDC);
   caZDC->set_builder_type(buildertype);
-  caZDC->set_processing_type(CaloWaveformProcessing::FAST);
+  caZDC->set_processing_type(CaloWaveformProcessing::FUNCFIT);
+  caZDC->set_funcfit_type(2);
   se->registerSubsystem(caZDC);
 
   CaloTowerBuilder *ctbEMCal = new CaloTowerBuilder("EMCalBUILDER");
@@ -232,9 +234,9 @@ void Fun4All_PrepDataFitting(
     triggers.push_back(14);
   }
   tskim->SetTrigger(triggers);
-  if (centrality_max < 100)
+  if (centrality_min > 0 || centrality_max < 100)
   {
-    tskim->SetCentralityRange(0, centrality_max);
+    tskim->SetCentralityRange(centrality_min, centrality_max);
   }
   tskim->set_accept_max(nEvents_gen);
   se->registerSubsystem(tskim);
