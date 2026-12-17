@@ -86,7 +86,7 @@ R__LOAD_LIBRARY(libsphenixnpc.so)
 // }
 
 void AddCommonNodes(Fun4AllOutputManager *out);
-std::string MakeJewelCard(const std::string &card, int centrality_max);
+std::string MakeJewelCard(const std::string &card, int centrality_min, int centrality_max);
 std::string DataCalibUrl(const std::string &domain, int runnumber, const std::string &tag = "newcdbtag");
 
 int Fun4All_G4_Embed_data(
@@ -97,7 +97,8 @@ int Fun4All_G4_Embed_data(
     const std::string &/*outnameEnd*/ = "embed_test.root",
     const std::string &jettrigger = "Jet10",
     const std::string &cdbtag = "MDC2",
-    const int centrality_max = 100)  // data selected in 0-centrality_max %, also the JEWEL medium range
+    const int centrality_max = 100,  // data selected in centrality_min-centrality_max %,
+    const int centrality_min = 0)    // also the JEWEL medium range
 {
 
   std::cout << "segment: " << segment << std::endl;
@@ -330,13 +331,13 @@ int Fun4All_G4_Embed_data(
   PHJewel *jewel = nullptr;
   if (use_jewel)
   {
-    // simple medium 0-centrality_max %, as the data, truth trigger as for the PYTHIA samples (|eta| < 1.5).
+    // simple medium centrality_min-centrality_max %, as the data, truth trigger as for the PYTHIA samples (|eta| < 1.5).
     // With the recoils kept the jet trigger sees unsubtracted jets.
     jewel = new PHJewel("PHJewel");
     jewel->set_medium("simple");
     if (jettrigger == "JewelJet10")
     {
-      jewel->set_card(MakeJewelCard("auau200_0010_dijet.dat", centrality_max));
+      jewel->set_card(MakeJewelCard("auau200_0010_dijet.dat", centrality_min, centrality_max));
       PHJewelJetTrigger *jw_jet_trigger = new PHJewelJetTrigger();
       jw_jet_trigger->SetJetR(0.4);
       jw_jet_trigger->SetEtaMax(1.5);
@@ -345,7 +346,7 @@ int Fun4All_G4_Embed_data(
     }
     else if (jettrigger == "JewelPhotonJet10")
     {
-      jewel->set_card(MakeJewelCard("auau200_0010_photonjet.dat", centrality_max));
+      jewel->set_card(MakeJewelCard("auau200_0010_photonjet.dat", centrality_min, centrality_max));
       PHJewelPhotonTrigger *jw_photon_trigger = new PHJewelPhotonTrigger();
       jw_photon_trigger->SetEtaMax(1.5);
       jw_photon_trigger->SetMinPt(10);
@@ -734,12 +735,14 @@ int Fun4All_G4_Embed_data(
     // get seed
     unsigned int seed = PHRandomSeed();
     randGen.SetSeed(seed);
-    // 2025 pedestal run 71666: 1000 files of 1000 events, pedestal-00071666-00000 to -00999
-    int sequence = randGen.Integer(1000);
-    std::string pedestalname = std::format("/sphenix/tg/tg01/commissioning/CaloCalibWG/bseidlitz/pedestal_71666_v2/pedestal-00071666-{:05}.root", sequence);
+    // 2025 pedestal run 71668: 200 files of 1000 distinct events, pedestal-00071668-00000 to -00199,
+    // noisy EMCal IB (eta 32-39, phi 72-79) replaced by phi 80-87 of the previous event;
+    // in the FileCatalog, the input manager finds them by name
+    int sequence = randGen.Integer(200);
+    std::string pedestalname = std::format("pedestal-00071668-{:05}.root", sequence);
     std::cout << "pedestal file " << pedestalname << std::endl;
 
-    // the pedestal DST carries its own run (71666): allow it next to the data run,
+    // the pedestal DST carries its own run (71668): allow it next to the data run,
     // CopyIODataNodes puts the data run number back in the RunHeader
     se->getSyncManager()->MixRunsOk(true);
     Fun4AllInputManager *hitsin = new Fun4AllNoSyncDstInputManager("DST2");
@@ -758,9 +761,9 @@ int Fun4All_G4_Embed_data(
   //  InputManagers();
 
   std::string sample = jettrigger;
-  if (centrality_max < 100)
+  if (centrality_min > 0 || centrality_max < 100)
   {
-    sample += std::format("_cent0to{}", centrality_max);
+    sample += std::format("_cent{}to{}", centrality_min, centrality_max);
   }
   std::string outnameEnd2 =
     std::format("{}-{:08}-", sample, runnumber) +
@@ -899,11 +902,11 @@ std::string DataCalibUrl(const std::string &domain, int runnumber, const std::st
 // JEWEL card for the overlay, made from a card in $JEWEL_CARDDIR (default
 // $CALIBRATIONROOT/Generators/JEWEL) with the tables in $JEWEL_TABLEDIR (default
 // $CALIBRATIONROOT/JEWEL_tables): unweighted, with a pT-hat minimum below the
-// trigger threshold, as for the PYTHIA samples, and the medium in 0-centrality_max %
+// trigger threshold, as for the PYTHIA samples, and the medium in centrality_min-centrality_max %
 // (the medium cards differ only in the centrality range).  It is written to the working
 // directory next to the medium card and a tables link, since PHJewel resolves the
 // card's paths relative to the card and refuses lines over 80 characters.
-std::string MakeJewelCard(const std::string &card, int centrality_max)
+std::string MakeJewelCard(const std::string &card, int centrality_min, int centrality_max)
 {
   const char *env = getenv("JEWEL_CARDDIR");
   std::string carddir = env ? env : std::string(getenv("CALIBRATIONROOT")) + "/Generators/JEWEL";
@@ -947,7 +950,7 @@ std::string MakeJewelCard(const std::string &card, int centrality_max)
       {
         if (medline.rfind("CENTRMIN ", 0) == 0)
         {
-          medout << "CENTRMIN 0" << std::endl;
+          medout << "CENTRMIN " << centrality_min << std::endl;
         }
         else if (medline.rfind("CENTRMAX ", 0) == 0)
         {

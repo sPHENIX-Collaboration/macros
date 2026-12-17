@@ -9,7 +9,7 @@
 //   hits_file  G4 hits with G4HIT_CEMC, G4HIT_HCALIN and G4HIT_HCALOUT: the DST_TRUTH_G4HIT_*
 //              of an embedding production (saved since 2026-11-12) or an MC G4Hits file
 //   data_file  the prepared data DST (DST_CALOFITTING-*)
-//   pedestal   pedestal DST; empty picks a random 2025 run 71666 file, as the production
+//   pedestal   pedestal DST; empty picks a random 2025 run 71668 file, as the production
 //   production_calib  convert the sim energy to ADC with the MC default calibrations, as
 //              the productions before 2026-11-12 did (see Fun4All_G4_Embed_data.C, DataCalibUrl)
 //   pair_sequential  pair hits event i with data event i, for hits not made from this data
@@ -56,7 +56,6 @@
 #include <phool/recoConsts.h>
 
 #include <TFile.h>
-#include <TInterpreter.h>
 #include <TRandom3.h>
 #include <TSystem.h>
 #include <TTree.h>
@@ -123,20 +122,6 @@ bool HasRunNode(const std::string &fname, const std::string &node)
   }
   delete f;
   return found;
-}
-
-// setters not in the release yet (coresoftware wf_sim: CaloWaveformSim::set_shift_by_mbd_t0) are
-// called through the interpreter, so the macro still runs on the release with those options off.
-// Call them directly once merged.
-void CallNewSetter(const std::string &cls, void *obj, const std::string &call)
-{
-  TInterpreter::EErrorCode err = TInterpreter::kNoError;
-  gInterpreter->ProcessLine(std::format("(({} *) {})->{};", cls, obj, call).c_str(), &err);
-  if (err != TInterpreter::kNoError)
-  {
-    std::cout << cls << "::" << call << " needs the coresoftware wf_sim build" << std::endl;
-    gSystem->Exit(1);
-  }
 }
 
 int Fun4All_Embed_fromHits(
@@ -304,7 +289,7 @@ int Fun4All_Embed_fromHits(
     caloWaveformSim->set_timewidth(shift_mbd_t0 ? 0. : 0.2);
     if (shift_mbd_t0)
     {
-      CallNewSetter("CaloWaveformSim", caloWaveformSim, "set_shift_by_mbd_t0(true, \"" + DataTopNode + "\")");
+      caloWaveformSim->set_shift_by_mbd_t0(true, DataTopNode);
     }
     caloWaveformSim->set_peakpos(6);
     caloWaveformSim->set_sampletime(17.7623);  // ns per sample, 6 x the 9.383 MHz beam clock (as MbdEvent); default is 16.67
@@ -360,7 +345,7 @@ int Fun4All_Embed_fromHits(
   {
     TRandom3 randGen;
     randGen.SetSeed(PHRandomSeed());
-    pedestalname = std::format("/sphenix/tg/tg01/commissioning/CaloCalibWG/bseidlitz/pedestal_71666_v2/pedestal-00071666-{:05}.root", randGen.Integer(1000));
+    pedestalname = std::format("pedestal-00071668-{:05}.root", randGen.Integer(200));
   }
   std::cout << "pedestal file " << pedestalname << std::endl;
   Fun4AllInputManager *pedin = new Fun4AllNoSyncDstInputManager("DSTPED");
