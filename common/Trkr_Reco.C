@@ -855,7 +855,7 @@ void vertexing()
       ivf->setZScanMinPt(0.1);
       ivf->Verbosity(0);
       // ivf->setSeedFinder(PHActsIterativeVertexFinder::SeedFinder::TrackDensity);
-      //se->registerSubsystem(ivf);
+      se->registerSubsystem(ivf);
     }
   else
     {
