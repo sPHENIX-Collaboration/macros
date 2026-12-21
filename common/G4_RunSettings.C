@@ -16,6 +16,7 @@ void RunSettings(int runnumber, const std::string & /*type*/ = "")
     break;
   case 22:  // 1.5mRad xing angle, mvtx rotated
   case 29:  // 1.5mRad xing angle, mvtx rotated
+  case 40:  // same as run29 just using pp run 3 pedestals for calos
     Input::BEAM_CONFIGURATION = Input::pp_COLLISION;
     Enable::MVTX_APPLYMISALIGNMENT = true;
     TRACKING::streaming_mode = true;
@@ -103,4 +104,12 @@ void RunSettings(int runnumber, const std::string & /*type*/ = "")
   return;
 }
 
+std::pair<int, int> getCaloPedestalRun(int simrun)
+{
+  if (simrun == 40)
+  {
+    return std::make_pair(71668, 200);
+  }
+  return std::make_pair(54256, 3260);
+}
 #endif
