@@ -11,6 +11,8 @@
 #include <iostream>
 #include <string>
 
+#include <Rtypes.h> // for R__LOAD_LIBRARY macro
+
 R__LOAD_LIBRARY(libcdbobjects.so)
 
 int check_payload(const std::string &mpv, const std::string &ref = "", const std::string &field = "sepd_calib")
