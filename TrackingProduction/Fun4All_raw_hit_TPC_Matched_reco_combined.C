@@ -126,7 +126,6 @@ void Fun4All_raw_hit_TPC_Matched_reco_combined(
   auto *rc = recoConsts::instance();
   se->registerSubsystem(new SkipFirstN(nSkip));
 
-  const std::string dsttype = "STREAMING_EVENT";
   const std::string dsttype_to_save = "TPC";
 
   G4TPC::sampa_tzero_bias = 0;
@@ -149,7 +148,8 @@ void Fun4All_raw_hit_TPC_Matched_reco_combined(
   rundir << "run_" << std::setw(8) << std::setfill('0') << runbase << "_" << std::setw(8) << std::setfill('0') << runnext;
 
   // DST_COMBINED: all streams (GL1, MVTX, INTT, TPC, TPOT raw hits) of one segment in a single file
-  std::stringstream nice_rounded_up, nice_rounded_down;
+  std::stringstream nice_rounded_up;
+  std::stringstream nice_rounded_down;
   nice_rounded_up << std::setw(8) << std::setfill('0') << 100 * (std::ceil((float) runnumber / 100));
   nice_rounded_down << std::setw(8) << std::setfill('0') << 100 * (std::floor((float) runnumber / 100));
 
