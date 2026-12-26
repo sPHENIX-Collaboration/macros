@@ -1,9 +1,10 @@
-// check_payload.C(mpv, ref) -- read back a SEPD_NMIP_CALIB payload (MPV per channel index, field sepd_calib)
-// and check it:
+// check_payload.C(calib, ref) -- read back an sEPD calibration payload written by SEpdMipFitter
+// (1/MPV per tower key TowerInfoDefs::encode_epd(channel), field SEPD_calib_ADC_to_ETower) and check it:
 //   - all 744 channels are present (CDBTTree returns NaN for a missing key)
 //   - every value is finite and >= 0 (0 = no constant)
 //   - optional: identical to a reference payload of the same layout
 // Prints the channels set to 0 and returns the number of problems (0 = good).
+#include <calobase/TowerInfoDefs.h>
 #include <cdbobjects/CDBTTree.h>
 
 #include <algorithm>
@@ -11,13 +12,14 @@
 #include <iostream>
 #include <string>
 
-#include <Rtypes.h> // for R__LOAD_LIBRARY macro
+#include <Rtypes.h>  // for R__LOAD_LIBRARY macro
 
 R__LOAD_LIBRARY(libcdbobjects.so)
+R__LOAD_LIBRARY(libcalo_io.so)
 
-int check_payload(const std::string &mpv, const std::string &ref = "", const std::string &field = "sepd_calib")
+int check_payload(const std::string &calib, const std::string &ref = "", const std::string &field = "SEPD_calib_ADC_to_ETower")
 {
-  CDBTTree c(mpv);
+  CDBTTree c(calib);
   c.LoadCalibrations();
   CDBTTree *r = nullptr;
   if (!ref.empty())
@@ -33,7 +35,8 @@ int check_payload(const std::string &mpv, const std::string &ref = "", const std
   std::string zeros;
   for (int ch = 0; ch < 744; ch++)
   {
-    const float v = c.GetFloatValue(ch, field);
+    const int key = static_cast<int>(TowerInfoDefs::encode_epd(ch));
+    const float v = c.GetFloatValue(key, field);
     if (!std::isfinite(v) || v < 0)
     {
       std::cout << "PROBLEM ch " << ch << ": value " << v << std::endl;
@@ -52,7 +55,7 @@ int check_payload(const std::string &mpv, const std::string &ref = "", const std
     }
     if (r)
     {
-      const float rv = r->GetFloatValue(ch, field);
+      const float rv = r->GetFloatValue(key, field);
       if (!(v == rv))
       {
         if (nMismatch < 10)
@@ -63,10 +66,10 @@ int check_payload(const std::string &mpv, const std::string &ref = "", const std
       }
     }
   }
-  std::cout << mpv << ": 744 channels, " << nProblems << " problems, " << nZero << " zero:" << zeros << std::endl;
+  std::cout << calib << ": 744 channels, " << nProblems << " problems, " << nZero << " zero:" << zeros << std::endl;
   if (nZero < 744)
   {
-    std::cout << "  non-zero MPV range " << vmin << " - " << vmax << " ADC" << std::endl;
+    std::cout << "  non-zero constants " << vmin << " - " << vmax << " (MPV " << 1 / vmax << " - " << 1 / vmin << " ADC)" << std::endl;
   }
   if (r)
   {
