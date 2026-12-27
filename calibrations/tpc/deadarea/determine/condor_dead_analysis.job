@@ -1,0 +1,12 @@
+Universe           = vanilla
+Executable         = ProcessDead.sh
+Output             = ../out/DeadAnalysis_$(process).out
+Error              = ../err/DeadAnalysis_$(process).err
+Log                = /tmp/DeadAnalysis_$(process).log
+PeriodicHold       = (NumJobStarts>=1 && JobStatus == 1)
+request_cpus       = 1
+request_memory     = 2GB
+Priority           = 20
+job_lease_duration = 3600
+Arguments          = $(process)
+Queue 3202

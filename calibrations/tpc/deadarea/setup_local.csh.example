@@ -1,0 +1,16 @@
+#  Setup for hemmick local development...
+setenv MYINSTALL /direct/phenix+u/workarea/hemmick/code/install
+setenv MYOFFLINE /direct/phenix+u/workarea/hemmick/code/offline
+setenv MYBUILD   /direct/phenix+u/workarea/hemmick/code/build
+setenv MYWORK    /direct/phenix+u/workarea/hemmick/code/work
+setenv MYCALIB   /direct/phenix+u/hemmick/calib/
+
+# For the sPHENIX EIC use these:
+setenv LD_LIBRARY_PATH .:/direct/phenix+u/workarea/hemmick/code/install/lib:/direct/phenix+u/workarea/hemmick/code/install/lib64:$LD_LIBRARY_PATH
+setenv ROOT_INCLUDE_PATH .:/direct/phenix+u/workarea/hemmick/code/install/include:$ROOT_INCLUDE_PATH
+setenv PATH .:/direct/phenix+u/workarea/hemmick/code/install/bin:$PATH
+
+
+
+
+
