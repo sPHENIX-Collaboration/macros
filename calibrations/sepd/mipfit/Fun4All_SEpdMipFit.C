@@ -10,8 +10,8 @@
 //   - k fallback: tiles without a usable fit get a constant from neighbouring tiles in the same ring.
 // Outputs in dir:
 //   fitresults.root                     per-channel fit tree (status, MPV, ring check, k fallback, ...)
-//   sepd_mpv_<run>.root                 SEPD_NMIP_CALIB payload: MPV per channel index, field sepd_calib
-//                                       (what EpdReco reads); 0 = no constant
+//   sepd_calib_<run>.root               calibration payload: 1/MPV per tower key (TowerInfoDefs::encode_epd),
+//                                       field SEPD_calib_ADC_to_ETower (CaloTowerCalib convention); 0 = no constant
 //   bad_channels_<run>.root             isNoCalib / isRecovered per tower key
 //
 //   root -l -b -q 'Fun4All_SEpdMipFit.C("merged.root",78894,"outdir")'
@@ -32,7 +32,7 @@ void Fun4All_SEpdMipFit(const std::string &merged, int run, const std::string &d
   SEpdMipFitter *fitter = new SEpdMipFitter();
   fitter->SetInputFileName(merged);
   fitter->SetOutputFileName(dir + "/fitresults.root");
-  fitter->SetCDBFileName(dir + "/sepd_mpv_" + r + ".root");
+  fitter->SetCDBFileName(dir + "/sepd_calib_" + r + ".root");
   fitter->SetBadChannelFileName(dir + "/bad_channels_" + r + ".root");
   // Evan Croft's default fit settings
   fitter->SetMinStatistics(1000);
