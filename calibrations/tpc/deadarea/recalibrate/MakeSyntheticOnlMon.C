@@ -18,7 +18,11 @@
 
 namespace SyntheticOnlMon {
 void require(bool ok, const char* msg) { if (!ok) { throw std::runtime_error(msg); } }
-int pads(int l) { return l<23 ? 94 : l<39 ? 128 : 192; }
+int pads(int l) {
+  if (l<23) { return 94; }
+  if (l<39) { return 128; }
+  return 192;
+}
 int half(int b) { return b<=1024 || (b>=2561 && b<=3584) || b>=5377 ? 1 : 0; }
 std::vector<std::string> split(std::string line) {
   if (!line.empty() && line.back()=='\r') { line.pop_back(); }
@@ -32,7 +36,10 @@ void MakeSyntheticOnlMon(int run=79513,
                          const char* input="../validate/TpcHitPruner_79513_0_qa.root",
                          const char* directory="synthetic_TPCMON",
                          const char* mapfile="../tpc_electronics_with_cdb.csv") {
-  using namespace SyntheticOnlMon;
+  using SyntheticOnlMon::require;
+  using SyntheticOnlMon::pads;
+  using SyntheticOnlMon::half;
+  using SyntheticOnlMon::split;
   try {
     require(run>0,"Invalid run");
     std::unique_ptr<TFile> f(TFile::Open(input,"READ"));
@@ -43,7 +50,7 @@ void MakeSyntheticOnlMon(int run=79513,
     TH2D* before[2][12]{};
     double total=0;
     for (int s=0;s<2;++s) for (int sec=0;sec<12;++sec) {
-      auto* h=f->Get<TH2D>(Form("h_TpcHitPruner_Before_side%d_sector%d",s,sec));
+      auto* h=f->Get<TH2D>(Form("h_TpcHitPruner_Before_side%d_sector%d",s,sec)); // NOLINT(hicpp-vararg) -- ROOT formatting API
       require(h && h->GetNbinsX()==192 && h->GetNbinsY()==48,"Missing or incompatible BEFORE histogram");
       require(h->GetXaxis()->GetXmin()==-.5 && h->GetXaxis()->GetXmax()==191.5 && h->GetYaxis()->GetXmin()==6.5 && h->GetYaxis()->GetXmax()==54.5,"Unexpected axes");
       require(h->Integral()==h->GetEntries() && h->Integral(0,193,0,49)==h->GetEntries(),"Inconsistent entries or overflow");
@@ -64,7 +71,11 @@ void MakeSyntheticOnlMon(int run=79513,
     while (std::getline(in,line)) {
       auto v=split(line); require(v.size()==header.size(),"Malformed mapping row");
       auto get=[&](const char* k){return std::stoi(v.at(col.at(k)));};
-      int e=get("ebdc"),b=get("root_bin"),s=get("side"),sec=get("sector"),l=get("layer");
+      int e=get("ebdc");
+      int b=get("root_bin");
+      int s=get("side");
+      int sec=get("sector");
+      int l=get("layer");
       require(e>=0 && e<24 && b>=1 && b<=6656,"Invalid electronics address");
       require(s==(e<12?1:0) && sec==(17-e%12)%12 && get("poms_x")==b-1,"Inconsistent mapping");
       require(!seen[e][b-1],"Duplicate electronics bin"); seen[e][b-1]=true; ++rows;
@@ -78,18 +89,21 @@ void MakeSyntheticOnlMon(int run=79513,
     for (auto& h:hist) { h=std::make_unique<TH1D>("Channels_in_Packet","Synthetic BEFORE occupancy",6656,-.5,6655.5); h->SetDirectory(nullptr); }
     int mapped=0; double translated=0;
     for (int e=0;e<24;++e) for (int l=7;l<=54;++l) {
-      auto& g=groups[e][l-7]; int n=pads(l),s=e<12?1:0,sec=(17-e%12)%12;
+      auto& g=groups[e][l-7]; int n=pads(l);
+      int s=e<12?1:0;
+      int sec=(17-e%12)%12;
       require(int(g.size())==n,"Incorrect layer multiplicity"); std::sort(g.begin(),g.end());
       for (int i=0;i<n;++i) {
         require(i==0 || std::abs(g[i].first-g[i-1].first)>=1e-10,"Duplicate phi");
-        int b=g[i].second,p=s==0?i:n-1-i;
+        int b=g[i].second;
+        int p=s==0?i:n-1-i;
         double v=before[s][sec]->GetBinContent(p+1,l-6);
         hist[e+24*half(b)]->SetBinContent(b,v); translated+=v; ++mapped;
       }
     }
     require(mapped==158976 && translated==total,"Translation count mismatch");
     require(gSystem->mkdir(directory,true)==0 || !gSystem->AccessPathName(directory,kWritePermission),"Cannot create output directory");
-    auto name=[&](int server){return std::string(Form("%s/Run_%d-TPCMON_%d.root",directory,run,server));};
+    auto name=[&](int server){return std::string(Form("%s/Run_%d-TPCMON_%d.root",directory,run,server));}; // NOLINT(hicpp-vararg) -- ROOT formatting API
     for (int j=0;j<48;++j) { require(gSystem->AccessPathName(name(j).c_str()),"Output already exists"); }
     for (int j=0;j<48;++j) {
       TFile out(name(j).c_str(),"CREATE"); require(!out.IsZombie(),"Cannot create synthetic file");

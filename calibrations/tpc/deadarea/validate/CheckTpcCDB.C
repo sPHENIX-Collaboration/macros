@@ -8,7 +8,7 @@
 void CheckTpcCDB(int runnumber = 79514,
                  const std::string& tag = "2026p001")
 {
-  auto rc = recoConsts::instance();
+  auto *rc = recoConsts::instance();
   rc->set_StringFlag("CDB_GLOBALTAG", tag);
   rc->set_uint64Flag("TIMESTAMP", runnumber);
 

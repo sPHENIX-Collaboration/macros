@@ -32,7 +32,8 @@ void export_tpc_fee_cdb(const char* globaltag="newcdbtag", unsigned long long ti
   std::ofstream out(output);
   if (!out) { std::cerr << "ERROR: cannot write " << output << '\n'; return; }
   out << "poms_x,layer,cdb_phi\n";
-  unsigned int active=0, inactive=0;
+  unsigned int active=0;
+  unsigned int inactive=0;
   for (unsigned int key=0; key<6656; ++key) {
     const int layer = tree.GetIntValue(key,"layer");
     const double phi = tree.GetDoubleValue(key,"phi");

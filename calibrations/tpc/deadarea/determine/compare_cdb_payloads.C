@@ -57,8 +57,11 @@ namespace tpc_cdb_compare
           leaf->GetLenStatic() != 1 ||
           leaf->GetLeafCount())
       {
-        throw std::runtime_error(
-            "Invalid branch: " + name + "/" + branch);
+        std::string message = "Invalid branch: ";
+        message += name;
+        message += '/';
+        message += branch;
+        throw std::runtime_error(message);
       }
     }
 
@@ -195,8 +198,6 @@ namespace tpc_cdb_compare
 void compare_cdb_payloads(const std::string& reference,
                           int run = 0)
 {
-  using namespace tpc_cdb_compare;
-
   std::vector<int> runs;
 
   if (run > 0)
@@ -234,7 +235,7 @@ void compare_cdb_payloads(const std::string& reference,
   {
     try
     {
-      compare_run(reference, runs[i], compared_rows);
+      tpc_cdb_compare::compare_run(reference, runs[i], compared_rows);
       ++passed;
     }
     catch (const std::exception& e)

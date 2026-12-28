@@ -42,7 +42,9 @@ struct Channel { int side,sector,layer,pad,reason; float epsilon; };
 }
 
 void make_tpc_dead_cdb(int run=79513) {
-  using namespace tpc_dead_cdb;
+  using tpc_dead_cdb::Channel;
+  using tpc_dead_cdb::integer;
+  using tpc_dead_cdb::read;
   // Zero denotes the run-integrated default; future values are GL1 BCO interval starts.
   constexpr uint64_t run_integrated_bco = 0;
   std::string tag=std::to_string(run);
@@ -59,10 +61,21 @@ void make_tpc_dead_cdb(int run=79513) {
     std::map<std::string,int> counts;
     const std::map<std::string,int> reasons={{"HV",1},{"FEE",2},{"SAMPA",4},{"WTF",0}};
     for(const auto& r:rows) {
-      int side=integer(r,"side"), sector=integer(r,"sector"), layer=integer(r,"layer"), phi=integer(r,"phi_index");
+      int side=integer(r,"side");
+      int sector=integer(r,"sector");
+      int layer=integer(r,"layer");
+      int phi=integer(r,"phi_index");
       if(integer(r,"run")!=run || side<0 || side>1 || sector<0 || sector>11 || layer<7 || layer>54)
         throw std::runtime_error("Invalid channel address");
-      int n=layer<=22?94:layer<=38?128:192;
+      int n=192;
+      if (layer<=22)
+      {
+        n=94;
+      }
+      else if (layer<=38)
+      {
+        n=128;
+      }
       if(phi<0 || phi>=n) throw std::runtime_error("Invalid phi_index");
       // OnlMon local phi ordering is reversed relative to reconstruction on side 1 only.
       int pad=(side==0) ? sector*n+phi : (sector+1)*n-1-phi;
@@ -71,7 +84,7 @@ void make_tpc_dead_cdb(int run=79513) {
       const auto& es=r.at("epsilon"); size_t used=0;
       float eps=es=="NA"?NAN:std::stof(es,&used);
       if(es!="NA" && (used!=es.size() || !std::isfinite(eps))) throw std::runtime_error("Invalid epsilon");
-      if(reason==0 && (!std::isfinite(eps) || eps>0.2f)) throw std::runtime_error("Invalid WTF epsilon");
+      if(reason==0 && (!std::isfinite(eps) || eps>0.2F)) throw std::runtime_error("Invalid WTF epsilon");
       channels.push_back({side,sector,layer,pad,reason,eps});
     }
     if(channels.empty() || channels.size()!=size_t(integer(s,"total_dead")) ||
