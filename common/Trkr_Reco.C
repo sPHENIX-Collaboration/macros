@@ -347,6 +347,8 @@ void Tracking_Reco_SiTpcTrackMatching_run2pp(const std::string& clusterMapName =
     silicon_match->window_dx.set_QoverpT_maxabs({3.75, 0, 0});
     silicon_match->window_dy.set_QoverpT_maxabs({3.75, 0, 0});
     silicon_match->window_dz.set_QoverpT_maxabs({1.37, 0.953, 0.25}, 0.15);
+    // silicon seeds with fewer than three MVTX clusters keep the module default windows (displaced tracks, V0 daughters)
+    silicon_match->set_use_few_mvtx_windows(true);
   }
   se->registerSubsystem(silicon_match);
 
