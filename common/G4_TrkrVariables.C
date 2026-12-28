@@ -234,6 +234,9 @@ namespace G4TRACKING
   double SC_COLLISIONRATE = 50e3;                                      // leave at 50 KHz for now, scaling of distortion map not implemented yet
   std::string SC_ROOTOUTPUT_FILENAME = "TpcSpaceChargeMatrices.root";  // space charge calibration output file
 
+  // Silicon-TPC matching windows tuned on O+O 2026 data without average distortion corrections (used if G4TPC::ENABLE_AVERAGE_CORRECTIONS is false)
+  bool tight_si_tpc_match_windows = false;
+
   // Vertexing
   bool g4eval_use_initial_vertex = true;  // if true, g4eval uses initial vertices in SvtxVertexMap, not final vertices in SvtxVertexMapRefit
 
