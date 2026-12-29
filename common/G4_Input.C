@@ -151,6 +151,7 @@ namespace Input
 
       break;
     case pp_COLLISION:
+    case pp_RUN3_COLLISIONS:
     case mRad_15:
 
       // pp mode
