@@ -357,7 +357,7 @@ void HCALInner_Towers()
     }
     else if (Input::BEAM_CONFIGURATION == Input::pp_RUN3_COLLISIONS)
     {
-      caloWaveformSim->set_pedestal_scale(1. / 1.15);
+      caloWaveformSim->set_pedestal_scale(0.870);
     }
 
     // caloWaveformSim->Verbosity(2);
