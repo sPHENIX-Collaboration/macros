@@ -114,6 +114,11 @@ std::pair<int, int> getCaloPedestalRun(int simrun)
   {
     return std::make_pair(71668, 200);
   }
+  if (simrun == 2024)
+  {
+    return std::make_pair(54256, 3260);
+  }
+  // default 2024
   return std::make_pair(54256, 3260);
 }
 #endif
