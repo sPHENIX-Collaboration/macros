@@ -1,0 +1,29 @@
+# External data and generated products
+/TPCMON
+/onlmon
+/DeadAnalysis
+/out
+/log
+/err
+
+# ROOT generated files
+*.root
+*_C.so
+*_C.d
+*_C_ACLiC_dict*
+
+# Python generated files
+__pycache__/
+*.pyc
+
+# Temporary files and editor backups
+*.jnk
+*.tmp
+*~
+\#*\#
+
+# Generated recalibration data
+/recalibrate/synthetic_TPCMON
+/recalibrate/workspace
+/recalibrate/migration_*.csv
+/validate/tmp
