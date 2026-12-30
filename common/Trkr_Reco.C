@@ -338,6 +338,18 @@ void Tracking_Reco_SiTpcTrackMatching_run2pp(const std::string& clusterMapName =
       silicon_match->set_crossing_deltaz_min(1.2);
     }
   }
+  else if (G4TRACKING::tight_si_tpc_match_windows)
+  {
+    // without average distortion corrections, tuned on O+O 2026 data (run 82703)
+    // keeps 99% of the tracks with chi2/ndf < 3, 3 MVTX and >= 1 INTT clusters that the module default windows give
+    silicon_match->window_deta.set_QoverpT_maxabs({-0.010, 0.0618, 0.25}, 0.15);
+    silicon_match->set_deltaeta_min(0.045);
+    silicon_match->window_dx.set_QoverpT_maxabs({3.75, 0, 0});
+    silicon_match->window_dy.set_QoverpT_maxabs({3.75, 0, 0});
+    silicon_match->window_dz.set_QoverpT_maxabs({1.37, 0.953, 0.25}, 0.15);
+    // silicon seeds with fewer than three MVTX clusters keep the module default windows (displaced tracks, V0 daughters)
+    silicon_match->set_use_few_mvtx_windows(true);
+  }
   se->registerSubsystem(silicon_match);
 
 }
