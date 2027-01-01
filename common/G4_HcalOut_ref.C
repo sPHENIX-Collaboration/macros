@@ -391,6 +391,10 @@ void HCALOuter_Towers()
     {
       caloWaveformSim->set_pedestal_scale(0.92);
     }
+    else if (Input::BEAM_CONFIGURATION == Input::pp_RUN3_COLLISIONS)
+    {
+      caloWaveformSim->set_pedestal_scale(1.075);
+    }
 
     // caloWaveformSim->Verbosity(2);
     // caloWaveformSim->set_noise_type(CaloWaveformSim::NOISE_NONE);

@@ -16,8 +16,12 @@ void RunSettings(int runnumber, const std::string & /*type*/ = "")
     break;
   case 22:  // 1.5mRad xing angle, mvtx rotated
   case 29:  // 1.5mRad xing angle, mvtx rotated
-  case 40:  // same as run29 just using pp run 3 pedestals for calos
     Input::BEAM_CONFIGURATION = Input::pp_COLLISION;
+    Enable::MVTX_APPLYMISALIGNMENT = true;
+    TRACKING::streaming_mode = true;
+    break;
+  case 40:  // same as run29 just using pp run 3 pedestals (and pedestal scaling) for calos
+    Input::BEAM_CONFIGURATION = Input::pp_RUN3_COLLISIONS;
     Enable::MVTX_APPLYMISALIGNMENT = true;
     TRACKING::streaming_mode = true;
     break;

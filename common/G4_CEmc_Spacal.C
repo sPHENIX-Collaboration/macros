@@ -358,6 +358,10 @@ void CEMC_Towers()
     {
       caloWaveformSim->set_pedestal_scale(0.77);
     }
+    else if (Input::BEAM_CONFIGURATION == Input::pp_RUN3_COLLISIONS)
+    {
+      caloWaveformSim->set_pedestal_scale(1.242);
+    }
     else if (Input::BEAM_CONFIGURATION == Input::OO_COLLISION)
     {
       caloWaveformSim->set_pedestal_scale(0.45);

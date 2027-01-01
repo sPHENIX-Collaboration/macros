@@ -38,7 +38,8 @@ namespace Input
     mRad_075 = 9,
     OOdNdEta = 10,
     OO_COLLISION = 11,
-    WIDE_VERTEX = 12
+    WIDE_VERTEX = 12,
+    pp_RUN3_COLLISIONS = 13  // same as pp_COLLISION but with run 3 pp calorimeter pedestal scaling
   };
 
   BeamConfiguration BEAM_CONFIGURATION = AA_COLLISION;
